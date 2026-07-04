@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Auto Caption Generator - Pro Editor</title>
+    <!-- Google Fonts for Premium Look -->
+    <link href="https://fonts.googleapis.com/css2?family=Galada&family=Hind+Siliguri:wght@400;700&family=Poppins:wght@400;700;900&family=Bebas+Neue&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #0f0f12;
+            --panel-bg: #1a1a24;
+            --accent-color: #00ff88;
+            --text-color: #ffffff;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', 'Hind Siliguri', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Header */
+        header {
+            background-color: var(--panel-bg);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #2d2d3d;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        header h1 span {
+            color: var(--accent-color);
+        }
+
+        /* Main Workspace */
+        .workspace {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* Left Panel: Video & Caption Preview */
+        .preview-panel {
+            flex: 2;
+            background-color: #050507;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            padding: 20px;
+        }
+
+        .video-container {
+            position: relative;
+            max-width: 100%;
+            max-height: 80%;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            background: #000;
+        }
+
+        video {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        /* Real-time Dynamic Caption Overlay */
+        .caption-overlay {
+            position: absolute;
+            bottom: 15%;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            width: 85%;
+            pointer-events: none;
+            transition: all 0.2s ease;
+            z-index: 10;
+        }
+
+        /* Premiere Pro / After Effects Style Premium Animations */
+        .caption-text {
+            display: inline-block;
+            font-size: 32px;
+            font-weight: 900;
+            color: #ffff00; /* Default Yellow */
+            text-transform: uppercase;
+            text-shadow: 0px 4px 0px #000, 0px -4px 0px #000, 4px 0px 0px #000, -4px 0px 0px #000, 0 8px 15px rgba(0,0,0,0.8);
+            padding: 5px 15px;
+            border-radius: 6px;
+        }
+
+        /* Premiere Pro Pop Animation */
+        .anim-pop {
+            animation: captionPop 0.18s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+        }
+
+        @keyframes captionPop {
+            0% { transform: scale(0.7); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Right Panel: Controls & Settings */
+        .control-panel {
+            flex: 1;
+            background-color: var(--panel-bg);
+            border-left: 1px solid #2d2d3d;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            overflow-y: auto;
+        }
+
+        .section-title {
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #8b8b9e;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        .upload-box {
+            border: 2px dashed #44445c;
+            padding: 30px;
+            text-align: center;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .upload-box:hover {
+            border-color: var(--accent-color);
+            background: rgba(0, 255, 136, 0.05);
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        label {
+            font-size: 14px;
+            color: #cdcdde;
+        }
+
+        select, input[type="color"] {
+            width: 100%;
+            padding: 12px;
+            background: #252533;
+            border: 1px solid #3d3d52;
+            border-radius: 6px;
+            color: #fff;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .btn-generate {
+            background: linear-gradient(45deg, #00ff88, #00b3ff);
+            color: #000;
+            border: none;
+            padding: 15px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 4px 15px rgba(0, 255, 136, 0.3);
+        }
+
+        .btn-generate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 255, 136, 0.5);
+        }
+
+        /* Timeline Mockup */
+        .timeline-area {
+            height: 80px;
+            background: #14141c;
+            border-top: 1px solid #2d2d3d;
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            font-size: 12px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Bar -->
+    <header>
+        <h1>PRO <span>CAPTION</span> AI</h1>
+        <div>Premium Auto-Subtitle Engine v1.0</div>
+    </header>
+
+    <!-- Main Editor Interface -->
+    <div class="workspace">
+        
+        <!-- Video Preview Area -->
+        <div class="preview-panel">
+            <div class="video-container" id="videoContainer">
+                <video id="mainVideo" controls>
+                    <!-- Video will load here -->
+                </video>
+                <!-- Dynamic Captions -->
+                <div class="caption-overlay" id="captionOverlay">
+                    <span class="caption-text anim-pop" id="captionText">এখানে প্রফেশনাল ক্যাপশন দেখাবে!</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Controls Sidebar -->
+        <div class="control-panel">
+            
+            <!-- 1. Media Upload -->
+            <div>
+                <div class="section-title">১. ভিডিও আপলোড করুন</div>
+                <div class="upload-box" onclick="document.getElementById('videoInput').click()">
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#00ff88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                    <p style="margin: 10px 0 0 0; font-size: 14px;">ক্লিক করে MP4 ভিডিও সিলেক্ট করুন</p>
+                    <input type="file" id="videoInput" accept="video/*" style="display: none;" onchange="loadVideo(event)">
+                </div>
+            </div>
+
+            <!-- 2. AI Auto Transcription Engine -->
+            <div class="control-group">
+                <div class="section-title">২. এআই ভাষা ডিটেকশন</div>
+                <button class="btn-generate" onclick="generateAutoCaptions()">🪄 জেনারেট অটো ক্যাপশন (AI)</button>
+            </div>
+
+            <!-- 3. Typography & Styling (Premiere Pro Style) -->
+            <div>
+                <div class="section-title">৩. টেক্সট ও ফন্ট স্টাইল</div>
+                
+                <div class="control-group" style="margin-bottom: 15px;">
+                    <label>বাংলা ফন্ট স্টাইল (Bengali Font)</label>
+                    <select id="bengaliFont" onchange="applyStyles()">
+                        <option value="'Hind Siliguri', sans-serif">Hind Siliguri (Standard Bold)</option>
+                        <option value="'Galada', cursive">Galada (Stylish Bold)</option>
+                    </select>
+                </div>
+
+                <div class="control-group" style="margin-bottom: 15px;">
+                    <label>English Font Style</label>
+                    <select id="englishFont" onchange="applyStyles()">
+                        <option value="'Bebas Neue', sans-serif">BEBAS NEUE (MrBeast Style)</option>
+                        <option value="'Poppins', sans-serif">Poppins (Modern Bold)</option>
+                    </select>
+                </div>
+
+                <div class="control-group" style="margin-bottom: 15px;">
+                    <label>ক্যাপশন কালার (Text Color)</label>
+                    <input type="color" id="textColor" value="#ffff00" onchange="applyStyles()">
+                </div>
+                
+                <div class="control-group">
+                    <label>অ্যানিমেশন ইফেক্ট</label>
+                    <select id="animStyle">
+                        <option value="anim-pop">Premiere Pro Pop-Up</option>
+                        <option value="none">No Animation</option>
+                    </select>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Timeline Footer -->
+    <div class="timeline-area">
+        <div>Timeline Track: 00:00:00 / Active Smart-Subtitles Track (Auto Bilingual Enabled)</div>
+    </div>
+
+    <!-- JavaScript Engine -->
+    <script>
+        const video = document.getElementById('mainVideo');
+        const captionText = document.getElementById('captionText');
+        const captionOverlay = document.getElementById('captionOverlay');
+
+        // মক সাবটাইটেল ডাটা (বাস্তবে এটি Whisper AI ব্যাকএন্ড থেকে জেনারেট হয়ে আসবে)
+        // এখানে বাংলা এবং ইংলিশ কথার ওপর ভিত্তি করে আলাদা আলাদা ফন্ট এবং টাইমকোড সেট করা হয়েছে।
+        const mockSubtitles = [
+            { start: 1, end: 4, text: "হ্যালো বন্ধুরা! আজকের ভিডিওতে আপনাকে স্বাগতম।", lang: "bn" },
+            { start: 5, end: 8, text: "In this video, I will show you how to generate auto captions.", lang: "en" },
+            { start: 9, end: 12, text: "এটি সম্পূর্ণ প্রিমিয়ার প্রো এবং আফটার ইফেক্টসের মতো অ্যানিমেশন করবে।", lang: "bn" },
+            { start: 13, end: 16, text: "Make sure to subscribe for more premium tools!", lang: "en" }
+        ];
+
+        // ভিডিও ফাইল লোড করা
+        function loadVideo(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const fileURL = URL.createObjectURL(file);
+                video.src = fileURL;
+                video.load();
+                captionText.innerText = "ভিডিও লোড হয়েছে। AI বাটনে ক্লিক করুন।";
+            }
+        }
+
+        // এআই ক্যাপশন জেনারেট করার অ্যাকশন
+        function generateAutoCaptions() {
+            alert("AI Transcription Engine Active! ভিডিওর ভাষা স্ক্যান করা হচ্ছে... (বাংলা ও ইংলিশ মিক্সড সাবটাইটেল রেডি)");
+            
+            // ভিডিওর কারেন্ট টাইমের সাথে সাবটাইটেল সিঙ্ক করা
+            video.addEventListener('timeupdate', () => {
+                const currentTime = video.currentTime;
+                let currentCaption = mockSubtitles.find(sub => currentTime >= sub.start && currentTime <= sub.end);
+
+                if (currentCaption) {
+                    captionText.innerText = currentCaption.text;
+                    captionOverlay.style.display = "block";
+                    
+                    // ভাষা অনুযায়ী অটোমেটিক ফন্ট পরিবর্তন (বাংলা বনাম ইংলিশ)
+                    if (currentCaption.lang === "bn") {
+                        captionText.style.fontFamily = document.getElementById('bengaliFont').value;
+                    } else {
+                        captionText.style.fontFamily = document.getElementById('englishFont').value;
+                    }
+
+                    // অ্যানিমেশন ট্রিগার
+                    const anim = document.getElementById('animStyle').value;
+                    if(anim !== 'none' && !captionText.classList.contains(anim)) {
+                        captionText.classList.add(anim);
+                    }
+                } else {
+                    captionText.innerText = "";
+                    captionOverlay.style.display = "none";
+                    captionText.className = "caption-text"; // Reset animation class
+                }
+            });
+        }
+
+        // রিয়েল-টাইম স্টাইল পরিবর্তন (কালার ও ফন্ট)
+        function applyStyles() {
+            const color = document.getElementById('textColor').value;
+            captionText.style.color = color;
+        }
+    </script>
+</body>
+</html>
